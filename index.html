@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>空間のアトリエ | 架空の街・世界観設定ジェネレーター</title>
+<meta name="description" content="ボタンひとつで架空の街や空間の設定を生成できる無料ツール。場所・中心の建物・世界のルール・雰囲気を組み合わせて、小説・TRPG・ゲーム制作の世界観づくりに使えます。登録不要。">
+<meta property="og:title" content="空間のアトリエ | 架空の街・世界観設定ジェネレーター">
+<meta property="og:description" content="ボタンひとつで架空の街や空間の設定を生成。小説・TRPG・ゲーム制作の世界観づくりに。">
+<meta property="og:type" content="website">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap');
+  body { font-family: 'Zen Kaku Gothic New', sans-serif; background: #faf6ef; color: #3d3428; }
+  .serif { font-family: 'Shippori Mincho', serif; }
+  .card { background: #fffdf8; border: 1px solid #e8ddc9; box-shadow: 0 10px 30px rgba(120, 90, 40, 0.08); }
+  .fade-in { animation: fadeIn 0.45s ease both; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<header class="w-full border-b border-[#e8ddc9] bg-[#faf6ef]/80 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
+    <span class="serif text-xl font-bold tracking-wide">空間のアトリエ</span>
+    <span class="text-xs text-[#9a8a6d]">架空の街・世界観設定ジェネレーター</span>
+  </div>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 py-8 w-full flex-1 flex flex-col items-center gap-6">
+
+  <p class="text-sm text-[#7a6a52] text-center leading-relaxed">ボタンひとつで、まだ存在しない街や空間の設定が生まれます。<br>小説・TRPG・ゲーム制作の世界観づくりにどうぞ。</p>
+
+  <div id="resultCard" class="card rounded-3xl p-6 sm:p-8 w-full">
+    <div class="text-center mb-6">
+      <div class="text-xs tracking-[0.3em] text-[#b09a72] mb-1">街の名前</div>
+      <div id="townName" class="serif text-3xl sm:text-4xl font-bold">――</div>
+    </div>
+    <div class="space-y-4 text-sm sm:text-base">
+      <div class="flex items-start gap-3">
+        <span class="shrink-0 w-24 text-[#9a8a6d] font-medium">場所</span>
+        <span id="elPlace" class="flex-1 leading-relaxed"></span>
+        <button class="reroll shrink-0 text-[#b09a72] hover:text-[#8a6d3b] transition" data-key="place" title="ここだけ変える">↻</button>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="shrink-0 w-24 text-[#9a8a6d] font-medium">中心の建物</span>
+        <span id="elBuilding" class="flex-1 leading-relaxed"></span>
+        <button class="reroll shrink-0 text-[#b09a72] hover:text-[#8a6d3b] transition" data-key="building" title="ここだけ変える">↻</button>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="shrink-0 w-24 text-[#9a8a6d] font-medium">世界のルール</span>
+        <span id="elRule" class="flex-1 leading-relaxed"></span>
+        <button class="reroll shrink-0 text-[#b09a72] hover:text-[#8a6d3b] transition" data-key="rule" title="ここだけ変える">↻</button>
+      </div>
+      <div class="flex items-start gap-3">
+        <span class="shrink-0 w-24 text-[#9a8a6d] font-medium">雰囲気</span>
+        <span id="elMood" class="flex-1 leading-relaxed"></span>
+        <button class="reroll shrink-0 text-[#b09a72] hover:text-[#8a6d3b] transition" data-key="mood" title="ここだけ変える">↻</button>
+      </div>
+    </div>
+    <div class="mt-6 pt-5 border-t border-dashed border-[#e8ddc9]">
+      <div class="text-xs tracking-[0.3em] text-[#b09a72] mb-2">設定文</div>
+      <p id="settingText" class="serif leading-loose text-[15px]"></p>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap justify-center gap-3">
+    <button id="generateBtn" class="px-8 py-3.5 rounded-full bg-[#8a6d3b] text-white font-bold shadow-lg hover:bg-[#75592e] transition">新しい街を生む</button>
+    <button id="copyBtn" class="px-6 py-3.5 rounded-full border border-[#d8c9a8] bg-white/70 font-medium hover:border-[#8a6d3b] transition">設定文をコピー</button>
+    <button id="saveBtn" class="px-6 py-3.5 rounded-full border border-[#d8c9a8] bg-white/70 font-medium hover:border-[#8a6d3b] transition">この街を保存</button>
+  </div>
+  <p id="toast" class="text-sm text-[#8a6d3b] h-5"></p>
+
+  <section class="w-full">
+    <h2 class="serif text-lg font-bold mb-3">保存した街</h2>
+    <div id="savedList" class="space-y-3"></div>
+    <p id="savedEmpty" class="text-sm text-[#9a8a6d]">まだ保存した街はありません。気に入った設定が生まれたら「この街を保存」を押してください（このブラウザの中に保存されます）。</p>
+  </section>
+
+  <section class="card rounded-3xl p-6 sm:p-8 w-full text-sm leading-relaxed space-y-4">
+    <h2 class="serif text-lg font-bold">使い方と活用例</h2>
+    <p>「新しい街を生む」を押すと、場所・中心の建物・世界のルール・雰囲気の4要素が組み合わさって、架空の街の設定が生成されます。各要素の右にある↻ボタンで、その部分だけを引き直すこともできます。</p>
+    <ul class="list-disc list-inside space-y-1">
+      <li>小説や短編の舞台設定のたたき台に</li>
+      <li>TRPGのシナリオの街・拠点づくりに</li>
+      <li>ゲーム制作のマップや拠点のコンセプトに</li>
+      <li>絵やイラストの背景のモチーフ探しに</li>
+    </ul>
+    <p>生成された設定は、商用・非商用を問わず自由に使えます。クレジット表記も不要です。気に入った街は保存して、あとから見返せます。</p>
+  </section>
+
+</main>
+
+<footer class="w-full border-t border-[#e8ddc9] py-6 mt-4">
+  <div class="max-w-3xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[#9a8a6d]">
+    <p>© 2026 空間のアトリエ</p>
+    <nav class="flex flex-wrap justify-center gap-4">
+      <a href="about.html" class="hover:text-[#8a6d3b] transition">このサイトについて</a>
+      <a href="privacy.html" class="hover:text-[#8a6d3b] transition">プライバシーポリシー</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const BANKS = {
+  place: [
+    "海沿いの港町", "山あいの小さな村", "砂漠のオアシス都市", "霧の湖畔の町",
+    "空中回廊で結ばれた都市", "地下に広がる街", "森の奥の集落", "雪原の宿場町",
+    "川沿いの水上都市", "崖の上の城下町", "星空に近い高原の町", "廃墟と共生する街",
+    "橋でつながる島々の町", "時計仕掛けの工業都市", "図書館を中心にした学術都市",
+    "温泉の湧く湯の町", "風車の並ぶ平原の村", "運河の巡る商業都市",
+    "塔の林立する宗教都市", "季節ごとに移動する遊牧の街", "巨大な樹の上に築かれた集落",
+    "塩湖のほとりの白い町", "滝の裏側に隠れた里", "円形に広がる環状都市"
+  ],
+  building: [
+    "白い石造りの灯台", "巨大な時計塔", "天井の高い大聖堂", "螺旋階段の図書館",
+    "ガラス張りの温室", "古い天文台", "大きな水車小屋", "鐘楼",
+    "アーケードの市場", "地下へ続く大階段", "空中庭園", "風の通り抜ける門",
+    "鏡張りの劇場", "石畳の広場と噴水", "木組みの長い橋", "崖に張り付く修道院",
+    "巨大な日時計", "陶器の窯元通り", "船の形をした役所", "星型の要塞",
+    "蔦に覆われた給水塔", "円形の闘技場跡", "硝子のドームを持つ駅舎", "丘の上の風見鶏の館"
+  ],
+  rule: [
+    "夕方だけ鐘が鳴り、全員が空を見る",
+    "嘘をつくと、影の色が少し変わる",
+    "月に一度、街の配置が少しだけ変わる",
+    "名前を呼ぶときは、必ず敬称をつける",
+    "雨の日は仕事を休み、物語を語り合う",
+    "新しい建物は、古い建物より低く作る",
+    "夜は灯りを一つだけ残して消す",
+    "旅人は必ず一晩、無料で泊まれる",
+    "色の名前を口にすると、その色の花が咲く",
+    "時計は正確ではなく、街の気分で進む",
+    "子どもは十二歳で、自分の「場所」を選ぶ",
+    "橋を渡るときは、願いを一つ置いていく",
+    "音楽が聞こえたら、手を止めて聞く",
+    "地図に載っていない路地が、必ず一本ある",
+    "冬の間だけ、凍った湖の上に市場が立つ",
+    "言葉を忘れた人のために、絵で話す店がある",
+    "誕生日には、街のどこかに新しい扉が増える",
+    "海の向こうへの手紙は、瓶に入れて流す",
+    "影が一番短くなる日は、影踏みが祭りになる",
+    "忘れ物は三日後に、必ず広場に戻ってくる",
+    "星の見えない夜は、誰も外出しない",
+    "建物の色は、住人の年齢で決まる"
+  ],
+  mood: [
+    "夕焼け色の石畳と潮の香り", "朝霧と木の香り", "白と青の静けさ",
+    "金色の光と、ほこりの舞う空気", "深緑と湿った土の匂い", "夜空色の屋根と星明かり",
+    "煉瓦の赤と市場のざわめき", "雪明かりと薪の煙", "ガラスと水のきらめき",
+    "古紙とインクの香り", "薄紫の夕空と鐘の音", "琥珀色の灯りと静かな路地",
+    "銀色の霧と遠い汽笛", "若草色の丘と風の音", "藍色の影と白壁のコントラスト"
+  ]
+};
+const NAME_A = ["アル","ベル","セラ","ミラ","ルナ","ソル","ヴェル","ノア","エリ","フィオ","カイ","リア","オル","セレ","ティア","ユリ"];
+const NAME_B = ["リア","ミア","ドール","ヴェール","ポルト","ハイム","ガルド","シエル","ルーン","フィア","ヴェント","マーレ","ソーレ","リンデ","アーレ"];
+
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+let current = {};
+
+function composeText(s) {
+  return `${s.name}は、${s.place}。街の中心には${s.building}があり、人々の暮らしの目印になっている。` +
+    `この街には決まりがある。${s.rule}。` +
+    `空気は${s.mood}に満ちていて、訪れた者はまず、その静かな確かさに足を止める。`;
+}
+
+function render() {
+  document.getElementById('townName').textContent = current.name;
+  document.getElementById('elPlace').textContent = current.place;
+  document.getElementById('elBuilding').textContent = current.building;
+  document.getElementById('elRule').textContent = current.rule;
+  document.getElementById('elMood').textContent = current.mood;
+  document.getElementById('settingText').textContent = composeText(current);
+  const card = document.getElementById('resultCard');
+  card.classList.remove('fade-in'); void card.offsetWidth; card.classList.add('fade-in');
+}
+
+function generate() {
+  current = {
+    name: pick(NAME_A) + pick(NAME_B),
+    place: pick(BANKS.place),
+    building: pick(BANKS.building),
+    rule: pick(BANKS.rule),
+    mood: pick(BANKS.mood)
+  };
+  render();
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  setTimeout(() => { if (t.textContent === msg) t.textContent = ''; }, 2500);
+}
+
+const STORAGE_KEY = 'kuukan-atelier-saved';
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+}
+function renderSaved() {
+  const list = loadSaved();
+  const wrap = document.getElementById('savedList');
+  document.getElementById('savedEmpty').style.display = list.length ? 'none' : '';
+  wrap.innerHTML = '';
+  list.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'card rounded-2xl p-4';
+    div.innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="serif font-bold">${s.name}</div>
+        <div class="flex gap-2 shrink-0">
+          <button class="text-xs text-[#8a6d3b] underline" data-act="copy" data-i="${i}">コピー</button>
+          <button class="text-xs text-[#b09a72] underline" data-act="del" data-i="${i}">削除</button>
+        </div>
+      </div>
+      <p class="text-sm leading-relaxed mt-1">${composeText(s)}</p>`;
+    wrap.appendChild(div);
+  });
+  wrap.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.i);
+      const list2 = loadSaved();
+      if (btn.dataset.act === 'del') {
+        list2.splice(i, 1);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list2));
+        renderSaved();
+        toast('削除しました');
+      } else {
+        navigator.clipboard.writeText(composeText(list2[i])).then(() => toast('コピーしました'));
+      }
+    });
+  });
+}
+
+document.getElementById('generateBtn').addEventListener('click', generate);
+document.querySelectorAll('.reroll').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const key = btn.dataset.key;
+    let next;
+    do { next = pick(BANKS[key]); } while (next === current[key]);
+    current[key] = next;
+    render();
+  });
+});
+document.getElementById('copyBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(composeText(current)).then(() => toast('設定文をコピーしました'));
+});
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const list = loadSaved();
+  list.unshift({ ...current });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 50)));
+  renderSaved();
+  toast('保存しました');
+});
+
+generate();
+renderSaved();
+</script>
+</body>
+</html>
