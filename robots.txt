@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://eharutoworking.github.io/kuukan-atelier/sitemap.xml
+Sitemap: https://eharutoworking.github.io/Kuukan-atelier/sitemap.xml
