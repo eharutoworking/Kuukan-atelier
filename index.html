@@ -31,7 +31,9 @@
 
   <p class="text-sm text-[#7a6a52] text-center leading-relaxed">ボタンひとつで、まだ存在しない街や空間の設定が生まれます。<br>小説・TRPG・ゲーム制作の世界観づくりにどうぞ。</p>
 
-  <div id="resultCard" class="card rounded-3xl p-6 sm:p-8 w-full">
+  <div id="resultCard" class="card rounded-3xl overflow-hidden w-full">
+    <img id="themeImage" alt="生成された街のイメージ" class="w-full h-52 sm:h-64 object-cover">
+    <div class="p-6 sm:p-8">
     <div class="text-center mb-6">
       <div class="text-xs tracking-[0.3em] text-[#b09a72] mb-1">街の名前</div>
       <div id="townName" class="serif text-3xl sm:text-4xl font-bold">――</div>
@@ -61,6 +63,7 @@
     <div class="mt-6 pt-5 border-t border-dashed border-[#e8ddc9]">
       <div class="text-xs tracking-[0.3em] text-[#b09a72] mb-2">設定文</div>
       <p id="settingText" class="serif leading-loose text-[15px]"></p>
+    </div>
     </div>
   </div>
 
@@ -101,6 +104,7 @@
   </div>
 </footer>
 
+<script src="images.js"></script>
 <script>
 const BANKS = {
   place: [
@@ -152,6 +156,17 @@ const BANKS = {
     "銀色の霧と遠い汽笛", "若草色の丘と風の音", "藍色の影と白壁のコントラスト"
   ]
 };
+const PLACE_THEME = {
+  "海沿いの港町": "sea", "川沿いの水上都市": "sea", "橋でつながる島々の町": "sea",
+  "塩湖のほとりの白い町": "sea", "霧の湖畔の町": "sea", "滝の裏側に隠れた里": "sea",
+  "山あいの小さな村": "mountain", "森の奥の集落": "mountain", "星空に近い高原の町": "mountain",
+  "巨大な樹の上に築かれた集落": "mountain", "風車の並ぶ平原の村": "mountain", "円形に広がる環状都市": "mountain",
+  "砂漠のオアシス都市": "desert", "廃墟と共生する街": "desert", "塔の林立する宗教都市": "desert",
+  "崖の上の城下町": "desert", "季節ごとに移動する遊牧の街": "desert",
+  "空中回廊で結ばれた都市": "sky", "地下に広がる街": "sky", "雪原の宿場町": "sky",
+  "温泉の湧く湯の町": "sky", "時計仕掛けの工業都市": "sky", "図書館を中心にした学術都市": "sky",
+  "運河の巡る商業都市": "sea"
+};
 const NAME_A = ["アル","ベル","セラ","ミラ","ルナ","ソル","ヴェル","ノア","エリ","フィオ","カイ","リア","オル","セレ","ティア","ユリ"];
 const NAME_B = ["リア","ミア","ドール","ヴェール","ポルト","ハイム","ガルド","シエル","ルーン","フィア","ヴェント","マーレ","ソーレ","リンデ","アーレ"];
 
@@ -166,6 +181,8 @@ function composeText(s) {
 
 function render() {
   document.getElementById('townName').textContent = current.name;
+  const theme = PLACE_THEME[current.place] || 'sea';
+  document.getElementById('themeImage').src = THEME_IMAGES[theme];
   document.getElementById('elPlace').textContent = current.place;
   document.getElementById('elBuilding').textContent = current.building;
   document.getElementById('elRule').textContent = current.rule;
